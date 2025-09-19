@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prashikshan Setu - Smart Internship Recommendations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK v9 - Modular -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+        import { getAnalytics } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics.js';
+        
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnF7xQD5db_T-pAoa0VyLgirAylHsxGFw",
+            authDomain: "prashikshan-setu.firebaseapp.com",
+            projectId: "prashikshan-setu",
+            storageBucket: "prashikshan-setu.firebasestorage.app",
+            messagingSenderId: "244862408915",
+            appId: "1:244862408915:web:2fcf9bd28ec7869ab4dc26",
+            measurementId: "G-C2BVEEM1G7"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const analytics = getAnalytics(app);
+        
+        // Make Firebase functions globally available
+        window.firebaseApp = app;
+        window.db = db;
+        window.firestoreHelpers = {
+            collection,
+            addDoc,
+            getDocs,
+            doc,
+            setDoc,
+            getDoc,
+            query,
+            orderBy
+        };
+        
+        console.log("Firebase initialized successfully!");
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+        }
+        
+        .logo h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        
+        .tagline {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: #6a11cb;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline {
+            background: white;
+            color: #6a11cb;
+            border: 2px solid #6a11cb;
+        }
+        
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: white;
+            color: #6a11cb;
+        }
+        
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .internship-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .internship-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 15px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .card-footer {
+            padding: 15px 20px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .match-badge {
+            background: #4caf50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .match-badge.medium {
+            background: #ff9800;
+        }
+        
+        .match-badge.low {
+            background: #f44336;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #6a11cb;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .admin-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border-radius: 3px;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6a11cb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .language-dropdown {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .language-dropdown-select {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 40px 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            width: 200px;
+        }
+        
+        .language-dropdown-select option {
+            background: #6a11cb;
+            color: white;
+        }
+        
+        .language-dropdown:after {
+            content: "▼";
+            font-size: 12px;
+            color: white;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+        
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .firebase-status {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .firebase-status.connected {
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .firebase-status.disconnected {
+            background: rgba(244, 67, 54, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .recommendations {
+                grid-template-columns: 1fr;
+            } 
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .language-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .lang-btn {
+                width: 120px;
+            }
+            
+            .language-dropdown {
+                width: 100%;
+            }
+            
+            .language-dropdown-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="firebase-status" id="firebase-status">
+                <i class="fas fa-database"></i> Connecting to Firebase...
+            </div>
+            
+            <div class="logo">
+                <i class="fas fa-handshake"></i>
+                <h1 id="header-title">Prashikshan Setu</h1>
+            </div>
+            <p class="tagline" id="tagline-text">Your personal internship recommendation system</p>
+            
+            <div class="language-dropdown">
+                <select class="language-dropdown-select" id="language-select">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="bn">Bengali (বাংলা)</option>
+                    <option value="te">Telugu (తెలుగు)</option>
+                    <option value="mr">Marathi (मराठी)</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                    <option value="ur">Urdu (اردو)</option>
+                    <option value="gu">Gujarati (ગુજરાતી)</option>
+                    <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                    <option value="or">Odia (ଓଡ଼ିଆ)</option>
+                    <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+                    <option value="ml">Malayalam (മലയാളം)</option>
+                    <option value="sa">Sanskrit (संस्कृतम्)</option>
+                    <option value="as">Assamese (অসমীয়া)</option>
+                    <option value="mai">Maithili (मैथिली)</option>
+                    <option value="bh">Bhojpuri (भोजपुरी)</option>
+                    <option value="ks">Kashmiri (कॉशुर)</option>
+                    <option value="kok">Konkani (कोंकणी)</option>
+                    <option value="ne">Nepali (नेपाली)</option>
+                    <option value="sd">Sindhi (सिन्धी)</option>
+                    <option value="doi">Dogri (डोगरी)</option>
+                    <option value="mni">Manipuri (মৈতৈলোন্)</option>
+                    <option value="sat">Santali (संताली)</option>
+                </select>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="recommendation" id="tab-recommendation">Get Recommendations</div>
+            <div class="tab" data-tab="admin" id="tab-admin">Add Internship (Admin)</div>
+        </div>
+        
+        <div class="tab-content active" id="recommendation-tab">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-user-graduate"></i> <span id="profile-title">Your Profile</span></h2>
+                
+                <div class="success-message" id="profile-success"></div>
+                <div class="error-message" id="profile-error"></div>
+                
+                <div class="form-group">
+                    <label for="student-name" id="student-name-label">Your Name</label>
+                    <input type="text" id="student-name" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="education" id="education-label">Education Level</label>
+                    <select id="education">
+                        <option value="">Select your education level</option>
+                        <option value="highschool">High School</option>
+                        <option value="diploma">Diploma</option>
+                        <option value="bachelor">Bachelor's Degree</option>
+                        <option value="master">Master's Degree</option>
+                        <option value="phd">PhD</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="skills" id="skills-label">Your Skills (comma separated)</label>
+                    <input type="text" id="skills" placeholder="e.g. Python, Web Design, Content Writing">
+                </div>
+                
+                <div class="form-group">
+                    <label for="interests" id="interests-label">Sector Interests (comma separated)</label>
+                    <input type="text" id="interests" placeholder="e.g. IT, Marketing, Healthcare">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location" id="location-label">Preferred Location</label>
+                    <input type="text" id="location" placeholder="e.g. Mumbai, Delhi, Remote">
+                </div>
+                
+                <button class="btn" id="recommend-btn">
+                    <i class="fas fa-search"></i> <span id="find-button">Find Recommended Internships</span>
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-star"></i> <span id="recommended-title">Recommended Internships</span></h2>
+                <p id="recommendation-text">We found <span id="internship-count">0</span> internships that match your profile:</p>
+                
+                <div class="recommendations" id="internship-container">
+                    <!-- Recommendations will appear here after clicking the button -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="admin-tab">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-plus-circle"></i> <span id="add-internship-title">Add New Internship</span></h2>
+                
+                <div class="success-message" id="admin-success"></div>
+                <div class="error-message" id="admin-error"></div>
+                
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label for="title" id="title-label">Internship Title</label>
+                        <input type="text" id="title" placeholder="e.g. Web Development Intern">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company" id="company-label">Company/Organization</label>
+                        <input type="text" id="company" placeholder="Company name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" id="description-label">Description</label>
+                        <textarea id="description" rows="3" placeholder="Internship responsibilities and details"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="required-skills" id="required-skills-label">Required Skills (comma separated)</label>
+                        <input type="text" id="required-skills" placeholder="e.g. Python, JavaScript, React">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sector" id="sector-label">Sector</label>
+                        <input type="text" id="sector" placeholder="e.g. IT, Marketing, Healthcare">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education-requirement" id="education-requirement-label">Education Requirement</label>
+                        <select id="education-requirement">
+                            <option value="">Select required education level</option>
+                            <option value="highschool">High School</option>
+                            <option value="diploma">Diploma</option>
+                            <option value="bachelor">Bachelor's Degree</option>
+                            <option value="master">Master's Degree</option>
+                            <option value="phd">PhD</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="internship-location" id="internship-location-label">Location</label>
+                        <input type="text" id="internship-location" placeholder="e.g. Mumbai, Remote">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stipend" id="stipend-label">Stipend (per month)</label>
+                        <input type="text" id="stipend" placeholder="e.g. ₹10,000">
+                    </div>
+                    
+                    <button class="btn" id="add-internship-btn">
+                        <i class="fas fa-plus"></i> <span id="add-button">Add Internship</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FIREBASE INTEGRATION ====================
+        let db, firestoreHelpers;
+        let isFirebaseReady = false;
+        
+        // Wait for Firebase to be initialized
+        function waitForFirebase() {
+            return new Promise((resolve) => {
+                const checkFirebase = () => {
+                    if (window.db && window.firestoreHelpers) {
+                        db = window.db;
+                        firestoreHelpers = window.firestoreHelpers;
+                        isFirebaseReady = true;
+                        updateFirebaseStatus(true);
+                        resolve();
+                    } else {
+                        setTimeout(checkFirebase, 100);
+                    }
+                };
+                checkFirebase();
+            });
+        }
+        
+        // Update Firebase connection status
+        function updateFirebaseStatus(connected) {
+            const statusEl = document.getElementById('firebase-status');
+            if (connected) {
+                statusEl.innerHTML = '<i class="fas fa-database"></i> Firebase Connected';
+                statusEl.className = 'firebase-status connected';
+            } else {
+                statusEl.innerHTML = '<i class="fas fa-database"></i> Firebase Disconnected';
+                statusEl.className = 'firebase-status disconnected';
+            }
+        }
+        
+        // ==================== DATABASE OPERATIONS ====================
+        
+        /**
+         * Save internship to Firebase Firestore
+         * @param {Object} internshipData - Internship data to save
+         * @returns {Promise} Promise that resolves when saved
+         */
+        async function saveInternshipToFirebase(internshipData) {
+            try {
+                const docRef = await firestoreHelpers.addDoc(
+                    firestoreHelpers.collection(db, "internships"), 
+                    {
+                        ...internshipData,
+                        createdAt: new Date(),
+                        updatedAt: new Date()
+                    }
+                );
+                console.log("Internship added with ID: ", docRef.id);
+                return docRef.id;
+            } catch (error) {
+                console.error("Error adding internship: ", error);
+                throw error;
+            }
+        }
+        
+        /**
+         * Save student profile to Firebase Firestore
+         * @param {Object} profileData - Student profile data to save
+         * @returns {Promise} Promise that resolves when saved
+         */
+        async function saveStudentProfile(profileData) {
+            try {
+                // Use student name as document ID (or generate unique ID)
+                const studentId = profileData.name.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now();
+                await firestoreHelpers.setDoc(
+                    firestoreHelpers.doc(db, "students", studentId), 
+                    {
+                        ...profileData,
+                        createdAt: new Date(),
+                        updatedAt: new Date()
+                    }
+                );
+                console.log("Student profile saved with ID: ", studentId);
+                return studentId;
+            } catch (error) {
+                console.error("Error saving student profile: ", error);
+                throw error;
+            }
+        }
+        
+        /**
+         * Fetch all internships from Firebase Firestore
+         * @returns {Promise<Array>} Promise that resolves with internships array
+         */
+        async function fetchInternshipsFromFirebase() {
+            try {
+                const querySnapshot = await firestoreHelpers.getDocs(
+                    firestoreHelpers.collection(db, "internships")
+                );
+                const internships = [];
+                querySnapshot.forEach((doc) => {
+                    internships.push({ 
+                        id: doc.id, 
+                        ...doc.data() 
+                    });
+                });
+                console.log(`Fetched ${internships.length} internships from Firebase`);
+                return internships;
+            } catch (error) {
+                console.error("Error fetching internships: ", error);
+                throw error;
+            }
+        }
+        
+        /**
+         * Save matching results to Firebase (for analytics/history)
+         * @param {string} studentId - Student ID
+         * @param {Array} matches - Array of matched internships with scores
+         * @returns {Promise} Promise that resolves when saved
+         */
+        async function saveMatchingResults(studentId, matches) {
+            try {
+                await firestoreHelpers.setDoc(
+                    firestoreHelpers.doc(db, "matches", studentId), 
+                    {
+                        studentId,
+                        matches: matches.slice(0, 5), // Save top 5 matches
+                        timestamp: new Date()
+                    }
+                );
+                console.log("Matching results saved for student: ", studentId);
+            } catch (error) {
+                console.error("Error saving matching results: ", error);
+                // Don't throw error - matching results are optional
+            }
+        }
+        
+        // ==================== MULTI-LANGUAGE SUPPORT ====================
+        const translations = {
+            en: {
+                "header-title": "Prashikshan Setu",
+                "tagline-text": "Your personal internship recommendation system",
+                "tab-recommendation": "Get Recommendations",
+                "tab-admin": "Add Internship (Admin)",
+                "profile-title": "Your Profile",
+                "student-name-label": "Your Name",
+                "education-label": "Education Level",
+                "skills-label": "Your Skills (comma separated)",
+                "interests-label": "Sector Interests (comma separated)",
+                "location-label": "Preferred Location",
+                "find-button": "Find Recommended Internships",
+                "recommended-title": "Recommended Internships",
+                "recommendation-text": "We found {count} internships that match your profile:",
+                "add-internship-title": "Add New Internship",
+                "title-label": "Internship Title",
+                "company-label": "Company/Organization",
+                "description-label": "Description",
+                "required-skills-label": "Required Skills (comma separated)",
+                "sector-label": "Sector",
+                "education-requirement-label": "Education Requirement",
+                "internship-location-label": "Location",
+                "stipend-label": "Stipend (per month)",
+                "add-button": "Add Internship",
+                "apply-button": "Apply Now",
+                "match-text": "Match",
+                "no-internships": "No internships match your profile. Try adjusting your skills or interests.",
+                "profile-saved": "Profile saved successfully!",
+                "internship-added": "Internship added successfully!",
+                "fill-all-fields": "Please fill all fields.",
+                "loading": "Loading..."
+            },
+            hi: {
+                "header-title": "प्रशिक्षण सेतु",
+                "tagline-text": "आपकी व्यक्तिगत इंटर्नशिप सिफारिश प्रणाली",
+                "tab-recommendation": "सिफारिशें प्राप्त करें",
+                "tab-admin": "इंटर्नशिप जोड़ें (व्यवस्थापक)",
+                "profile-title": "आपकी प्रोफाइल",
+                "student-name-label": "आपका नाम",
+                "education-label": "शिक्षा स्तर",
+                "skills-label": "आपके कौशल (अल्पविराम से अलग)",
+                "interests-label": "क्षेत्र रुचियाँ (अल्पविराम से अलग)",
+                "location-label": "पसंदीदा स्थान",
+                "find-button": "अनुशंसित इंटर्नशिप खोजें",
+                "recommended-title": "अनुशंसित इंटर्नशिप",
+                "recommendation-text": "हमें {count} इंटर्नशिप मिलीं जो आपकी प्रोफ़ाइल से मेल खाती हैं:",
+                "add-internship-title": "नई इंटर्नशिप जोड़ें",
+                "title-label": "इंटर्नशिप शीर्षक",
+                "company-label": "कंपनी/संगठन",
+                "description-label": "विवरण",
+                "required-skills-label": "आवश्यक कौशल (अल्पविराम से अलग)",
+                "sector-label": "क्षेत्र",
+                "education-requirement-label": "शिक्षा आवश्यकता",
+                "internship-location-label": "स्थान",
+                "stipend-label": "वजीफा (प्रति माह)",
+                "add-button": "इंटर्नशिप जोड़ें",
+                "apply-button": "अभी आवेदन करें",
+                "match-text": "मेल",
+                "no-internships": "कोई इंटर्नशिप आपकी प्रोफ़ाइल से मेल नहीं खाती। अपने कौशल या रुचियों को समायोजित करके देखें।",
+                "profile-saved": "प्रोफ़ाइल सफलतापूर्वक सहेजी गई!",
+                "internship-added": "इंटर्नशिप सफलतापूर्वक जोड़ी गई!",
+                "fill-all-fields": "कृपया सभी फ़ील्ड भरें।",
+                "loading": "लोड हो रहा है..."
+            },
+            // Add other languages with English fallback
+            bn: {}, te: {}, mr: {}, ta: {}, ur: {}, gu: {}, kn: {}, or: {}, pa: {}, ml: {}, 
+            sa: {}, as: {}, mai: {}, bh: {}, ks: {}, kok: {}, ne: {}, sd: {}, 
+            doi: {}, mni: {}, sat: {}
+        };
+        
+        // Initialize all languages with English as fallback
+        for (const lang in translations) {
+            if (lang !== 'en') {
+                for (const key in translations.en) {
+                    if (!translations[lang][key]) {
+                        translations[lang][key] = translations.en[key];
+                    }
+                }
+            }
+        }
+        
+        // ==================== ADVANCED MATCHING ALGORITHM ====================
+        /**
+         * Calculate cosine similarity between two vectors
+         * @param {Array} vecA - First vector
+         * @param {Array} vecB - Second vector
+         * @returns {number} Cosine similarity score between 0 and 1
+         */
+        function cosineSimilarity(vecA, vecB) {
+            if (vecA.length !== vecB.length) {
+                throw new Error('Vectors must have the same length');
+            }
+            
+            let dotProduct = 0;
+            let magnitudeA = 0;
+            let magnitudeB = 0;
+            
+            for (let i = 0; i < vecA.length; i++) {
+                dotProduct += vecA[i] * vecB[i];
+                magnitudeA += vecA[i] * vecA[i];
+                magnitudeB += vecB[i] * vecB[i];
+            }
+            
+            magnitudeA = Math.sqrt(magnitudeA);
+            magnitudeB = Math.sqrt(magnitudeB);
+            
+            if (magnitudeA === 0 || magnitudeB === 0) {
+                return 0;
+            }
+            
+            return dotProduct / (magnitudeA * magnitudeB);
+        }
+        
+        /**
+         * Create a skill vector based on required skills and user skills
+         * @param {Array} requiredSkills - Array of required skills
+         * @param {Array} userSkills - Array of user skills
+         * @returns {Array} Binary vector representing skill matches
+         */
+        function createSkillVector(requiredSkills, userSkills) {
+            return requiredSkills.map(skill => 
+                userSkills.some(userSkill => 
+                    userSkill.trim().toLowerCase().includes(skill.trim().toLowerCase()) ||
+                    skill.trim().toLowerCase().includes(userSkill.trim().toLowerCase())
+                ) ? 1 : 0
+            );
+        }
+        
+        /**
+         * Calculate comprehensive match score between user profile and internship
+         * @param {Object} user - User profile
+         * @param {Object} internship - Internship data
+         * @returns {number} Match percentage (0-100)
+         */
+        function calculateAdvancedMatchScore(user, internship) {
+            let totalScore = 0;
+            let weightSum = 0;
+            
+            // 1. Education Level Match (Weight: 20%)
+            const educationWeight = 0.2;
+            let educationScore = 0;
+            
+            if (internship.educationLevel && user.education) {
+                const educationHierarchy = {
+                    'highschool': 1,
+                    'diploma': 2,
+                    'bachelor': 3,
+                    'master': 4,
+                    'phd': 5
+                };
+                
+                const userLevel = educationHierarchy[user.education] || 0;
+                const requiredLevel = educationHierarchy[internship.educationLevel] || 0;
+                
+                if (userLevel >= requiredLevel) {
+                    educationScore = 1.0;
+                } else if (userLevel === requiredLevel - 1) {
+                    educationScore = 0.7; // Close match
+                } else {
+                    educationScore = 0.2; // Poor match but not zero
+                }
+            } else {
+                educationScore = 0.5; // Neutral if no education requirement
+            }
+            
+            totalScore += educationScore * educationWeight;
+            weightSum += educationWeight;
+            
+            // 2. Skills Match (Weight: 40%)
+            const skillsWeight = 0.4;
+            let skillsScore = 0;
+            
+            if (internship.requiredSkills && internship.requiredSkills.length > 0 && user.skills && user.skills.length > 0) {
+                const internshipSkills = internship.requiredSkills.map(s => s.trim().toLowerCase());
+                const userSkills = user.skills.map(s => s.trim().toLowerCase());
+                
+                // Create skill vectors for cosine similarity
+                const skillVectorA = createSkillVector(internshipSkills, userSkills);
+                const skillVectorB = Array(internshipSkills.length).fill(1); // Ideal vector
+                
+                skillsScore = cosineSimilarity(skillVectorA, skillVectorB);
+                
+                // Bonus for having more relevant skills than required
+                const extraSkillsBonus = userSkills.filter(userSkill => 
+                    internshipSkills.some(intSkill => 
+                        userSkill.includes(intSkill) || intSkill.includes(userSkill)
+                    )
+                ).length / Math.max(internshipSkills.length, 1);
+                
+                skillsScore = Math.min(1.0, skillsScore + (extraSkillsBonus * 0.1));
+            }
+            
+            totalScore += skillsScore * skillsWeight;
+            weightSum += skillsWeight;
+            
+            // 3. Sector/Interest Match (Weight: 25%)
+            const sectorWeight = 0.25;
+            let sectorScore = 0;
+            
+            if (internship.sector && user.interests && user.interests.length > 0) {
+                const userInterests = user.interests.map(i => i.trim().toLowerCase());
+                const internshipSector = internship.sector.trim().toLowerCase();
+                
+                // Direct match
+                if (userInterests.includes(internshipSector)) {
+                    sectorScore = 1.0;
+                } else {
+                    // Partial match check
+                    const partialMatch = userInterests.some(interest => 
+                        interest.includes(internshipSector) || 
+                        internshipSector.includes(interest)
+                    );
+                    sectorScore = partialMatch ? 0.7 : 0.3;
+                }
+            }
+            
+            totalScore += sectorScore * sectorWeight;
+            weightSum += sectorWeight;
+            
+            // 4. Location Match (Weight: 15%)
+            const locationWeight = 0.15;
+            let locationScore = 0;
+            
+            if (internship.location && user.location) {
+                const userLocation = user.location.trim().toLowerCase();
+                const internshipLocation = internship.location.trim().toLowerCase();
+                
+                if (internshipLocation === 'remote' || userLocation === 'remote') {
+                    locationScore = 1.0; // Remote work is always a match
+                } else if (internshipLocation.includes(userLocation) || userLocation.includes(internshipLocation)) {
+                    locationScore = 1.0; // Direct location match
+                } else {
+                    // Check for major city matches (basic logic)
+                    const majorCities = ['mumbai', 'delhi', 'bangalore', 'hyderabad', 'chennai', 'kolkata', 'pune'];
+                    const userInMajorCity = majorCities.some(city => userLocation.includes(city));
+                    const internshipInMajorCity = majorCities.some(city => internshipLocation.includes(city));
+                    
+                    if (userInMajorCity && internshipInMajorCity) {
+                        locationScore = 0.6; // Both in major cities
+                    } else {
+                        locationScore = 0.4; // Different locations
+                    }
+                }
+            } else {
+                locationScore = 0.7; // Neutral if no location specified
+            }
+            
+            totalScore += locationScore * locationWeight;
+            weightSum += locationWeight;
+            
+            // Calculate final percentage score
+            const finalScore = (totalScore / weightSum) * 100;
+            
+            // Apply minimum threshold - return 0 if too low
+            return finalScore >= 25 ? Math.round(finalScore) : 0;
+        }
+        
+        // ==================== UI MANAGEMENT ====================
+        // DOM elements
+        const recommendBtn = document.getElementById('recommend-btn');
+        const addInternshipBtn = document.getElementById('add-internship-btn');
+        const internshipContainer = document.getElementById('internship-container');
+        const recommendationText = document.getElementById('recommendation-text');
+        const internshipCount = document.getElementById('internship-count');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const languageSelect = document.getElementById('language-select');
+        
+        // Message elements
+        const profileSuccess = document.getElementById('profile-success');
+        const profileError = document.getElementById('profile-error');
+        const adminSuccess = document.getElementById('admin-success');
+        const adminError = document.getElementById('admin-error');
+        
+        // Current language
+        let currentLang = 'en';
+        
+        // Sample data for fallback
+        const sampleInternships = [
+            {
+                title: "Full Stack Web Developer",
+                company: "TechCorp Solutions",
+                description: "Build modern web applications using React, Node.js, and MongoDB. Work with experienced developers on real projects.",
+                requiredSkills: ["JavaScript", "React", "Node.js", "MongoDB", "HTML", "CSS"],
+                sector: "IT",
+                location: "Mumbai",
+                educationLevel: "bachelor",
+                stipend: "₹18,000"
+            },
+            {
+                title: "Digital Marketing Specialist",
+                company: "Growth Marketing Co.",
+                description: "Create and execute digital marketing campaigns across multiple channels including social media, email, and content marketing.",
+                requiredSkills: ["Digital Marketing", "Social Media", "Content Writing", "SEO", "Google Analytics"],
+                sector: "Marketing",
+                location: "Remote",
+                educationLevel: "bachelor",
+                stipend: "₹15,000"
+            },
+            {
+                title: "Data Analyst Intern",
+                company: "DataInsights Ltd.",
+                description: "Analyze large datasets to derive business insights using Python, SQL, and visualization tools.",
+                requiredSkills: ["Python", "SQL", "Data Analysis", "Excel", "Tableau"],
+                sector: "Analytics",
+                location: "Bangalore",
+                educationLevel: "bachelor",
+                stipend: "₹22,000"
+            },
+            {
+                title: "UI/UX Design Intern",
+                company: "Creative Studios",
+                description: "Design user interfaces and experiences for mobile and web applications using modern design tools.",
+                requiredSkills: ["Figma", "Adobe XD", "UI Design", "UX Research", "Prototyping"],
+                sector: "Design",
+                location: "Delhi",
+                educationLevel: "bachelor",
+                stipend: "₹16,000"
+            },
+            {
+                title: "Content Writer & SEO",
+                company: "ContentCrafters",
+                description: "Create engaging content for blogs, websites, and marketing materials with focus on SEO optimization.",
+                requiredSkills: ["Content Writing", "SEO", "WordPress", "Research", "Creative Writing"],
+                sector: "Content",
+                location: "Remote",
+                educationLevel: "bachelor",
+                stipend: "₹12,000"
+            }
+        ];
+        
+        // Initialize Firebase and setup event listeners
+        async function initializeApp() {
+            try {
+                // Wait for Firebase to be ready
+                await waitForFirebase();
+                
+                // Populate sample data if no internships exist
+                await initializeSampleData();
+                
+                // Setup event listeners
+                setupEventListeners();
+                
+                // Set initial language
+                setLanguage('en');
+                
+                console.log("App initialized successfully!");
+                
+            } catch (error) {
+                console.error("Error initializing app:", error);
+                updateFirebaseStatus(false);
+                // Continue with offline mode
+                setupEventListeners();
+                setLanguage('en');
+            }
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            recommendBtn.addEventListener('click', getRecommendations);
+            addInternshipBtn.addEventListener('click', addInternship);
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show active tab content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Language switching
+            languageSelect.addEventListener('change', () => {
+                const lang = languageSelect.value;
+                setLanguage(lang);
+            });
+        }
+        
+        // Initialize sample data if needed
+        async function initializeSampleData() {
+            try {
+                const existingInternships = await fetchInternshipsFromFirebase();
+                
+                // Add sample data if no internships exist
+                if (existingInternships.length === 0) {
+                    console.log("No internships found, adding sample data...");
+                    for (const internship of sampleInternships) {
+                        await saveInternshipToFirebase(internship);
+                    }
+                    console.log("Sample data added successfully!");
+                }
+            } catch (error) {
+                console.error("Error initializing sample data:", error);
+            }
+        }
+        
+        // Show message functions
+        function showSuccess(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+        
+        /**
+         * Set the UI language
+         * @param {string} lang - Language code (en, hi, etc.)
+         */
+        function setLanguage(lang) {
+            currentLang = lang;
+            const langData = translations[lang] || translations.en;
+            
+            // Update all elements with translation keys
+            document.querySelectorAll('[id]').forEach(element => {
+                const key = element.id;
+                if (langData[key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = langData[key];
+                    } else {
+                        element.textContent = langData[key];
+                    }
+                }
+            });
+            
+            // Update recommendation text
+            updateRecommendationText(0);
+        }
+        
+        /**
+         * Update recommendation text with count
+         * @param {number} count - Number of internships found
+         */
+        function updateRecommendationText(count) {
+            const langData = translations[currentLang] || translations.en;
+            recommendationText.textContent = langData['recommendation-text'].replace('{count}', count);
+            internshipCount.textContent = count;
+        }
+        
+        // Get recommendations based on user profile
+        async function getRecommendations() {
+            const studentName = document.getElementById('student-name').value.trim();
+            const education = document.getElementById('education').value;
+            const skills = document.getElementById('skills').value.split(',').map(skill => skill.trim()).filter(skill => skill !== '');
+            const interests = document.getElementById('interests').value.split(',').map(interest => interest.trim()).filter(interest => interest !== '');
+            const location = document.getElementById('location').value.trim();
+            
+            const langData = translations[currentLang] || translations.en;
+            
+            // Validation
+            if (!studentName || !education || skills.length === 0 || interests.length === 0 || !location) {
+                showError(profileError, langData['fill-all-fields']);
+                return;
+            }
+            
+            // Disable button and show loading
+            recommendBtn.disabled = true;
+            recommendBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${langData['loading']}`;
+            
+            // Show loading state
+            internshipContainer.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+            `;
+            
+            try {
+                // Create user profile object
+                const userProfile = {
+                    name: studentName,
+                    education,
+                    skills,
+                    interests,
+                    location
+                };
+                
+                // Save student profile to Firebase
+                if (isFirebaseReady) {
+                    try {
+                        await saveStudentProfile(userProfile);
+                        showSuccess(profileSuccess, langData['profile-saved']);
+                    } catch (error) {
+                        console.error("Error saving profile:", error);
+                    }
+                }
+                
+                // Fetch internships
+                let internships;
+                if (isFirebaseReady) {
+                    internships = await fetchInternshipsFromFirebase();
+                } else {
+                    // Fallback to sample data
+                    internships = sampleInternships;
+                }
+                
+                // Calculate match score for each internship
+                const scoredInternships = internships.map(internship => {
+                    const score = calculateAdvancedMatchScore(userProfile, internship);
+                    return { ...internship, score };
+                });
+                
+                // Filter and sort internships (top 5 with score > 0)
+                const topMatches = scoredInternships
+                    .filter(internship => internship.score > 0)
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 5); // Get top 5 matches
+                
+                // Save matching results to Firebase for analytics
+                if (isFirebaseReady && studentName) {
+                    try {
+                        await saveMatchingResults(
+                            studentName.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now(), 
+                            topMatches
+                        );
+                    } catch (error) {
+                        console.error("Error saving matching results:", error);
+                    }
+                }
+                
+                // Display results
+                displayInternships(topMatches);
+                
+            } catch (error) {
+                console.error('Error getting recommendations:', error);
+                showError(profileError, 'Error loading recommendations. Please try again.');
+                internshipContainer.innerHTML = '<p>Error loading internships. Please try again.</p>';
+            } finally {
+                // Re-enable button
+                recommendBtn.disabled = false;
+                recommendBtn.innerHTML = `<i class="fas fa-search"></i> ${langData['find-button']}`;
+            }
+        }
+        
+        // Display internships in the UI
+        function displayInternships(internships) {
+            const langData = translations[currentLang] || translations.en;
+            
+            if (internships.length === 0) {
+                internshipContainer.innerHTML = `<p>${langData['no-internships']}</p>`;
+                updateRecommendationText(0);
+                return;
+            }
+            
+            updateRecommendationText(internships.length);
+            internshipContainer.innerHTML = '';
+            
+            internships.forEach((internship, index) => {
+                const card = document.createElement('div');
+                card.className = 'internship-card';
+                
+                // Determine match badge class based on score
+                let badgeClass = '';
+                if (internship.score >= 80) {
+                    badgeClass = '';
+                } else if (internship.score >= 60) {
+                    badgeClass = 'medium';
+                } else {
+                    badgeClass = 'low';
+                }
+                
+                // Add rank indicator
+                const rankBadge = index < 3 ? `<span style="background: gold; color: #333; padding: 2px 6px; border-radius: 10px; font-size: 0.7rem; margin-left: 5px;">TOP ${index + 1}</span>` : '';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${internship.title} ${rankBadge}</h3>
+                        <p>${internship.company}</p>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Description:</strong> ${internship.description}</p>
+                        <p><strong>Required Skills:</strong> ${Array.isArray(internship.requiredSkills) ? internship.requiredSkills.join(', ') : internship.requiredSkills}</p>
+                        <p><strong>Sector:</strong> ${internship.sector}</p>
+                        <p><strong>Location:</strong> ${internship.location}</p>
+                        <p><strong>Education:</strong> ${internship.educationLevel || 'Not specified'}</p>
+                        <p><strong>Stipend:</strong> ${internship.stipend}/month</p>
+                        
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${internship.score}%"></div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="match-badge ${badgeClass}">${internship.score}% ${langData['match-text']}</span>
+                        <button class="btn btn-outline" onclick="window.open('mailto:hr@${internship.company.toLowerCase().replace(/\s+/g, '')}.com?subject=Internship Application - ${internship.title}', '_blank')">
+                            ${langData['apply-button']}
+                        </button>
+                    </div>
+                `;
+                
+                internshipContainer.appendChild(card);
+            });
+        }
+        
+        // Add new internship
+        async function addInternship() {
+            const title = document.getElementById('title').value.trim();
+            const company = document.getElementById('company').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const requiredSkills = document.getElementById('required-skills').value.split(',').map(skill => skill.trim()).filter(skill => skill !== '');
+            const sector = document.getElementById('sector').value.trim();
+            const educationLevel = document.getElementById('education-requirement').value;
+            const location = document.getElementById('internship-location').value.trim();
+            const stipend = document.getElementById('stipend').value.trim();
+            
+            const langData = translations[currentLang] || translations.en;
+            
+            // Validation
+            if (!title || !company || !description || requiredSkills.length === 0 || !sector || !location || !stipend) {
+                showError(adminError, langData['fill-all-fields']);
+                return;
+            }
+            
+            // Disable button and show loading
+            addInternshipBtn.disabled = true;
+            addInternshipBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${langData['loading']}`;
+            
+            try {
+                // Create new internship object
+                const newInternship = {
+                    title,
+                    company,
+                    description,
+                    requiredSkills,
+                    sector,
+                    educationLevel,
+                    location,
+                    stipend
+                };
+                
+                // Save to Firebase
+                if (isFirebaseReady) {
+                    await saveInternshipToFirebase(newInternship);
+                }
+                
+                showSuccess(adminSuccess, langData['internship-added']);
+                
+                // Clear the form
+                document.getElementById('title').value = '';
+                document.getElementById('company').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('required-skills').value = '';
+                document.getElementById('sector').value = '';
+                document.getElementById('education-requirement').value = '';
+                document.getElementById('internship-location').value = '';
+                document.getElementById('stipend').value = '';
+                
+            } catch (error) {
+                console.error('Error adding internship:', error);
+                showError(adminError, 'Error adding internship. Please try again.');
+            } finally {
+                // Re-enable button
+                addInternshipBtn.disabled = false;
+                addInternshipBtn.innerHTML = `<i class="fas fa-plus"></i> ${langData['add-button']}`;
+            }
+        }
+        
+        // Initialize the application
+        window.addEventListener('load', initializeApp);
+    </script>
+</body>
+</html>
